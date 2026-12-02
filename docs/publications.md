@@ -1,5 +1,17 @@
 # Publications
 
+## 2027
+
+### Combining Shapes and Rules
+accepted: true 
+venue: 41st Annual AAAI Conference on Artificial Intelligence (AAAI 27)
+type: Conference
+location: Montréal, Canada
+dates: 2027-02-16 to 2027-02-23
+authors: Shqiponja Ahmetaj, Iovka Boneva, Jan Hidders,Maxime Jakubowski, José Emilio Labra Gayo, Wim Martens, Filip Murlak, Cem Okulmus, Anouk Michelle Oudshoorn, Ognjen Savković, Mantas Šimkus, Dominik Tomaszuk
+tags: SHACL, Graph schemas, Rule-based derivation
+
+
 ## 2026
 
 
