@@ -262,7 +262,9 @@ function publicationSortDate(fields) {
 function renderPreview(fields, preview) {
     const href = pdfLink(fields) || preview?.source;
     if (!preview) {
-        const label = href ? `<a href="${href}" class="publication-preview-missing">PDF</a>` : '';
+        const label = href
+            ? `<a href="${href}" class="publication-preview-missing">PDF</a>`
+            : '<span class="publication-preview-missing publication-preview-none">No Paper Available Yet</span>';
         return `<div class="publication-image publication-image-missing">${label}</div>`;
     }
     const srcset = PREVIEW_WIDTHS.map(width => `${preview.src(width)} ${width}w`).join(', ');

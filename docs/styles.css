@@ -1037,6 +1037,14 @@ html:not(.flash-by-script) .publication-card:target,
     text-decoration: none;
 }
 
+/* No paper at all yet (no "pdf:", "arxiv:" or "preview:"). */
+.publication-preview-none {
+    padding: 0.75rem;
+    text-align: center;
+    font-size: 0.85rem;
+    line-height: 1.4;
+}
+
 /* In-page PDF viewer (PdfViewer in script.js). The page image grows from
    the card to fill the window, then the PDF is shown over it in a frame
    where the browser can. */
