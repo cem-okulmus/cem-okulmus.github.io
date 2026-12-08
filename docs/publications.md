@@ -11,6 +11,7 @@ dates: 2027-02-16 to 2027-02-23
 authors: Shqiponja Ahmetaj, Iovka Boneva, Jan Hidders,Maxime Jakubowski, José Emilio Labra Gayo, Wim Martens, Filip Murlak, Cem Okulmus, Anouk Michelle Oudshoorn, Ognjen Savković, Mantas Šimkus, Dominik Tomaszuk
 tags: SHACL, Graph schemas, Rule-based derivation
 arxiv: https://doi.org/10.48550/arXiv.2612.11016
+code: https://github.com/cem-okulmus/shawellRules
 
 
 ## 2026
