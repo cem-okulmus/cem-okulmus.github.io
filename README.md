@@ -37,3 +37,12 @@ Clicking a preview shows the PDF in the page, which hosts like Springer and ACM
 forbid; for those the arXiv version is shown, if there is one. An open-access
 paper (e.g. CC BY) can instead be copied to `docs/assets/papers/` and named in
 `preview:`, so the published version is shown from this site.
+
+## CV map
+
+On wide screens, a map next to the CV shows the city of each entry (see
+`cv-map.mjs`). When adding an entry in a new city, add the city's coordinates to
+`CITIES` there; the build prints a warning for entries it has no dot for. The
+country outlines in `europe-map.json` come from
+[Natural Earth](https://www.naturalearthdata.com) (public domain), via
+`europe-map.mjs`.

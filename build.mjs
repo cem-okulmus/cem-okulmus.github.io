@@ -8,6 +8,7 @@ import { cpSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { marked } from 'marked';
 import temml from 'temml';
+import { addCvMap } from './cv-map.mjs';
 import { PREVIEW_WIDTHS, finishPreviews, pdfLink, preparePreview } from './previews.mjs';
 import { PERSON, structuredDataScript } from './structured-data.mjs';
 
@@ -435,7 +436,8 @@ function renderSection(section) {
     const source = section === 'publications'
         ? publicationsSource
         : readFileSync(join(SRC, `${section}.md`), 'utf8');
-    return openExternalLinksInNewTab(marked.parse(source));
+    const html = openExternalLinksInNewTab(marked.parse(source));
+    return section === 'resume' ? addCvMap(html) : html;
 }
 
 rmSync(OUT, { recursive: true, force: true });

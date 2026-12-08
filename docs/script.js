@@ -146,8 +146,8 @@ class SmoothScroll {
         if (target && target.matches('.publication-card')) this.flash(target, true);
         document.documentElement.classList.add('flash-by-script');
 
-        // Handle navigation link clicks
-        const navLinks = document.querySelectorAll('a[href^="#"]');
+        // Handle navigation link clicks (CvMap handles those on its map)
+        const navLinks = document.querySelectorAll('a[href^="#"]:not(.cv-map-city)');
         
         navLinks.forEach(link => {
             link.addEventListener('click', (e) => {
@@ -1056,6 +1056,50 @@ class PublicationFilter {
     }
 }
 
+// Links the CV to the map next to it (rendered by cv-map.mjs): pointing at or
+// focusing an entry highlights its city, and the other way around. With
+// neither, the map shows the city of the newest entry, as it does without
+// JavaScript. On narrow screens the map is hidden, and so are the highlights.
+class CvMap {
+    constructor(map) {
+        this.links = [...map.querySelectorAll('.cv-map-city')];
+        this.countries = [...map.querySelectorAll('path[data-cities]')];
+        this.entries = [...document.querySelectorAll('.timeline-item[data-city]')];
+        this.current = this.entries[0].dataset.city;
+        this.pointed = null;
+        this.focused = null;
+
+        [...this.links, ...this.entries].forEach(element => {
+            const { city } = element.dataset;
+            const set = (key, value) => () => {
+                this[key] = value;
+                this.update();
+            };
+            element.addEventListener('pointerenter', set('pointed', city));
+            element.addEventListener('pointerleave', set('pointed', null));
+            element.addEventListener('focusin', set('focused', city));
+            element.addEventListener('focusout', set('focused', null));
+        });
+
+        // The entry is usually in view already, so only scroll if it isn't.
+        this.links.forEach(link => link.addEventListener('click', event => {
+            if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+            event.preventDefault();
+            document.querySelector(link.getAttribute('href')).scrollIntoView({ block: 'nearest' });
+        }));
+    }
+
+    update() {
+        const linked = this.pointed ?? this.focused;
+        const active = linked ?? this.current;
+        this.links.forEach(link => link.classList.toggle('is-active', link.dataset.city === active));
+        this.countries.forEach(country => {
+            country.classList.toggle('is-active', country.dataset.cities.split('|').includes(active));
+        });
+        this.entries.forEach(entry => entry.classList.toggle('is-linked', entry.dataset.city === linked));
+    }
+}
+
 // Initialize all functionality when DOM is loaded
 document.addEventListener('DOMContentLoaded', () => {
     // Initialize all components
@@ -1076,6 +1120,9 @@ document.addEventListener('DOMContentLoaded', () => {
     if (document.querySelector('.publication-preview') && 'showModal' in HTMLDialogElement.prototype) {
         new PdfViewer();
     }
+
+    const cvMap = document.querySelector('.cv-map');
+    if (cvMap) new CvMap(cvMap);
 
     // Add loading state management
     document.body.classList.add('loaded');

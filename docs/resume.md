@@ -26,7 +26,7 @@
     <div class="timeline-meta">Umeå, Sweden</div>
   </div>
 
-<div class="timeline-item">
+<div class="timeline-item" data-city="Vienna">
     <span class="timeline-dot"></span>
     <div class="timeline-header">
       <span class="timeline-org">TU Wien</span>

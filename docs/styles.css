@@ -1993,6 +1993,162 @@ button.publication-author:focus-visible {
 }
 
 /* ============================= */
+/* Map next to the CV            */
+/* ============================= */
+/* Rendered by cv-map.mjs. It sits in the empty margin to the right of the
+   page, so it is only shown where that margin is wide enough (and is never
+   part of the text's layout). script.js sets .is-active on the city (and
+   country) of the entry being pointed at, and .is-linked on the entries. */
+.cv-map {
+    display: none;
+}
+
+@media screen and (min-width: 85em) {
+    .cv-with-map {
+        position: relative;
+    }
+
+    .cv-map {
+        display: block;
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: calc(100% + 1rem);
+        /* The margin is 50vw minus half the page column (28.8rem), plus the
+           column's own padding (2rem). That leaves 1rem on the left and 1.5rem
+           on the right, part of which is the scrollbar. */
+        width: min(50vw - 29.3rem, 26rem);
+    }
+
+    /* Stays in view below the header while the CV scrolls past. */
+    .cv-map-inner {
+        position: sticky;
+        top: 7rem;
+    }
+
+    .cv-map svg {
+        display: block;
+        width: 100%;
+        height: auto;
+        /* Fades out where the map cuts through land, in the east and southeast. */
+        -webkit-mask-image: linear-gradient(to right, #000 72%, transparent 98%);
+        mask-image: linear-gradient(to right, #000 72%, transparent 98%);
+    }
+
+    /* Borders are gaps between the countries, in the page's background color. */
+    .cv-map path {
+        fill: color-mix(in srgb, var(--color-accent-2) 13%, var(--color-global-bg));
+        fill-rule: evenodd;
+        stroke: var(--color-global-bg);
+        stroke-width: 1px;
+        stroke-linejoin: round;
+        vector-effect: non-scaling-stroke;
+        transition: fill 0.25s ease;
+    }
+
+    .cv-map path.is-active {
+        fill: color-mix(in srgb, var(--color-accent) 40%, var(--color-global-bg));
+    }
+
+    /* A link to the city's entry: a zero-size box at the city, with the dot
+       (::before) centered on it and the label to one side. */
+    .prose .cv-map-city {
+        position: absolute;
+        width: 0;
+        height: 0;
+        color: var(--color-accent-2);
+        font-size: 0.75rem;
+        line-height: 1.25rem;
+        text-decoration: none;
+        outline: none;
+    }
+
+    .cv-map-city::before {
+        content: '';
+        position: absolute;
+        left: -0.25rem;
+        top: -0.25rem;
+        width: 0.5rem;
+        height: 0.5rem;
+        border-radius: 9999px;
+        background: var(--color-accent);
+        box-shadow: 0 0 0 1.5px var(--color-global-bg);
+        transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    /* The same halo as the dots of the timeline. */
+    .cv-map-city.is-active::before {
+        transform: scale(1.25);
+        box-shadow: 0 0 0 1.5px var(--color-global-bg), 0 0 0 5px color-mix(in srgb, var(--color-accent) 45%, transparent);
+    }
+
+    /* Padded to reach over the dot, so both can be pointed at. */
+    .cv-map-label {
+        position: absolute;
+        top: -0.625rem;
+        border-radius: 0.375rem;
+        white-space: nowrap;
+        /* Keeps the text readable across borders. */
+        text-shadow: 0 0 2px var(--color-global-bg), 0 0 2px var(--color-global-bg), 0 0 4px var(--color-global-bg);
+    }
+
+    .cv-map-city-right .cv-map-label {
+        left: -0.5rem;
+        padding: 0 0.25rem 0 1.125rem;
+    }
+
+    .cv-map-city-left .cv-map-label {
+        right: -0.5rem;
+        padding: 0 1.125rem 0 0.25rem;
+    }
+
+    .cv-map-city.is-active .cv-map-label {
+        font-weight: 700;
+    }
+
+    .cv-map-city:focus-visible .cv-map-label {
+        outline: 2px solid var(--color-accent);
+        outline-offset: 1px;
+    }
+
+    /* The entries of the city being pointed at, on the map or in the CV. */
+    .timeline {
+        isolation: isolate;
+    }
+
+    .timeline-item {
+        scroll-margin: 7rem 0 2rem;
+    }
+
+    .timeline-item::before {
+        content: '';
+        position: absolute;
+        z-index: -1;
+        inset: -0.5rem -0.75rem 0.75rem;
+        border-radius: 0.5rem;
+        background: color-mix(in srgb, var(--color-accent) 10%, transparent);
+        opacity: 0;
+        transition: opacity 0.25s ease;
+    }
+
+    .timeline-item:last-child::before {
+        bottom: -0.5rem;
+    }
+
+    .timeline-item.is-linked::before {
+        opacity: 1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cv-map path,
+    .cv-map-city::before,
+    .timeline-item::before {
+        transition: none;
+    }
+}
+
+/* ============================= */
 /* Resources Grid Component      */
 /* ============================= */
 .resources-grid {
