@@ -467,6 +467,7 @@ class PdfViewer {
                     <span class="pdf-viewer-title"></span>
                     <span class="pdf-viewer-note"></span>
                 </div>
+                <button type="button" class="pdf-viewer-copy" aria-live="polite"></button>
                 <a class="pdf-viewer-open" target="_blank" rel="noopener noreferrer"></a>
                 <button type="button" class="pdf-viewer-close" aria-label="Close" autofocus>&times;</button>
             </div>
@@ -478,11 +479,13 @@ class PdfViewer {
         this.bar = part('bar');
         this.title = part('title');
         this.note = part('note');
+        this.copyButton = part('copy');
         this.openLink = part('open');
         this.stage = part('stage');
         this.page = part('page');
 
         part('close').addEventListener('click', () => this.close());
+        this.copyButton.addEventListener('click', () => this.copyUrl());
         // The link still opens its new tab; the viewer is done with once the
         // PDF is open there. No animation: this tab is about to be hidden,
         // which pauses animations, so it would only play on coming back.
@@ -497,6 +500,29 @@ class PdfViewer {
             if (event.target === this.stage) this.close();
         });
         document.body.append(this.dialog);
+    }
+
+    // Copies the address the "Open PDF" button leads to, and says so on the
+    // button for a moment (which keeps its width, so the bar doesn't shift).
+    async copyUrl() {
+        const link = this.link;
+        let result = 'Copied!';
+        try {
+            await navigator.clipboard.writeText(this.openLink.href);
+        } catch {
+            result = 'Copying failed';
+        }
+        if (this.link !== link) return;
+        this.resetCopyButton();
+        this.copyButton.style.minWidth = `${this.copyButton.offsetWidth}px`;
+        this.copyButton.textContent = result;
+        this.copyTimer = setTimeout(() => this.resetCopyButton(), 2000);
+    }
+
+    resetCopyButton() {
+        clearTimeout(this.copyTimer);
+        this.copyButton.textContent = 'Copy URL to PDF';
+        this.copyButton.style.minWidth = '';
     }
 
     openPdf(link) {
@@ -572,6 +598,8 @@ class PdfViewer {
         this.note.textContent = note;
         this.openLink.textContent = openLabel;
         this.openLink.href = link.href;
+        this.copyButton.hidden = !link.matches('.publication-preview');
+        this.resetCopyButton();
         this.page.src = src;
 
         const from = origin.getBoundingClientRect();
