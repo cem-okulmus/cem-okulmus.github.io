@@ -362,6 +362,13 @@ function foldText(text) {
 // Modified clicks (e.g. Ctrl+click for a new tab), and visitors without
 // JavaScript, just follow the link.
 class PdfViewer {
+    // Download every card's PDF in the background once the page has loaded,
+    // so the viewer doesn't have to wait for it. That is some 30 MB, from this
+    // site, arXiv, CEUR and others. With false, a PDF is only downloaded ahead
+    // of the click when the mouse reaches its card's page.
+    static PRELOAD_ALL = false;
+    static PRELOAD_PARALLEL = 4;
+
     constructor() {
         this.reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
         // pdfViewerEnabled is also true on iPhones and iPads, which show just
@@ -385,6 +392,57 @@ class PdfViewer {
         window.addEventListener('resize', () => {
             if (this.dialog.open) this.layout();
         });
+
+        if (this.canFrame && !navigator.connection?.saveData) this.startPreloading();
+    }
+
+    startPreloading() {
+        this.preloaded = new Set();
+        document.addEventListener('pointerover', event => {
+            const link = event.target.closest('.publication-preview[data-viewer]');
+            if (link) this.preload(link.dataset.viewer);
+        });
+        if (!PdfViewer.PRELOAD_ALL) return;
+
+        const queue = [...document.querySelectorAll('.publication-preview[data-viewer]')]
+            .map(link => link.dataset.viewer);
+        const work = async () => {
+            while (queue.length) await this.preload(queue.shift());
+        };
+        const start = () => {
+            for (let i = 0; i < PdfViewer.PRELOAD_PARALLEL; i++) work();
+        };
+        if (document.readyState === 'complete') start();
+        else window.addEventListener('load', start, { once: true });
+    }
+
+    // Gets a PDF into the browser's cache by loading it in a hidden frame that
+    // is then thrown away. It has to be a frame: browsers cache what frames
+    // show apart from what the page itself fetches, so <link rel="prefetch">
+    // or fetch() would download the PDF without the viewer benefiting, and
+    // most of the hosts don't allow fetch() anyway.
+    async preload(url) {
+        if (this.preloaded.has(url)) return;
+        this.preloaded.add(url);
+
+        const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+        const firefox = /\bFirefox\//.test(navigator.userAgent);
+        const frame = document.createElement('iframe');
+        frame.style.display = 'none';
+        // In Firefox, this keeps its PDF viewer from starting up for nothing,
+        // and the PDF from being saved to disk if that is what the visitor has
+        // set Firefox to do with PDFs. Chrome won't load a PDF in such a frame.
+        if (firefox) frame.setAttribute('sandbox', '');
+        const loaded = new Promise(resolve => frame.addEventListener('load', resolve, { once: true }));
+        frame.src = url;
+        document.body.append(frame);
+
+        await Promise.race([loaded, wait(60000)]);
+        // Firefox is done downloading by now, but Chrome has only just begun,
+        // and doesn't tell when it is done. If this cuts it short, the viewer
+        // picks up the download from there.
+        if (!firefox) await wait(6000);
+        frame.remove();
     }
 
     static isImage(link) {
