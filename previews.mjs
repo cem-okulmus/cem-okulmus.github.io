@@ -153,6 +153,9 @@ export function finishPreviews() {
             if (key && !used.has(key)) rmSync(join(DIR, file));
         }
         const sorted = Object.fromEntries(Object.entries(manifest).sort(([a], [b]) => a.localeCompare(b)));
-        writeFileSync(MANIFEST, `${JSON.stringify(sorted, null, 2)}\n`);
+        const json = `${JSON.stringify(sorted, null, 2)}\n`;
+        // Only write on change: docs/ is watched by `npm start`/`npm run watch`,
+        // so rewriting it unchanged would trigger an endless rebuild loop.
+        if (!existsSync(MANIFEST) || readFileSync(MANIFEST, 'utf8') !== json) writeFileSync(MANIFEST, json);
     }
 }

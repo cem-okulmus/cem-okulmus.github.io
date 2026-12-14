@@ -9,13 +9,15 @@ On every push to `main`, the workflow in `.github/workflows/pages.yml` runs
 the build and deploys `_site/` to GitHub Pages (Settings → Pages → Source must
 be set to "GitHub Actions").
 
-To preview locally:
+To preview locally (needs Node and Python 3):
 
     npm ci
-    npm run build
+    npm start
 
-then open `_site/index.html` in a browser. `npm run watch` instead rebuilds
-whenever a file in `docs/` changes (reload the browser tab to see it).
+then open <http://localhost:8000>. `npm start` builds the site, serves `_site/`
+there, and rebuilds whenever a file in `docs/` changes (reload the browser tab
+to see it); Ctrl+C stops it. To only build without serving, use
+`npm run build` (once) or `npm run watch` (on every change).
 
 ## Publication previews
 

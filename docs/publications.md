@@ -144,6 +144,7 @@ dates: 2025-06-01 to 2025-06-05
 authors: Bianca Löhnert, Nikolaus Augsten, Cem Okulmus, Magdalena Ortiz
 tags: Graph queries, Ontology-mediated querying, Query rewriting, Description logics
 arxiv: https://doi.org/10.48550/arXiv.2405.18181
+slides: https://easychair.org/smart-slide/slide/wXLc
 
 ### [Query Rewriting for Nested Navigational Queries over Property Graphs](https://ceur-ws.org/Vol-4091/paper40.pdf)
 venue: 38th International Workshop on Description Logics (DL 2025)

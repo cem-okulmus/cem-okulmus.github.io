@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
-    "watch": "node --watch-path=docs build.mjs"
+    "watch": "node --watch-path=docs build.mjs",
+    "start": "trap 'trap - EXIT INT TERM; kill 0' INT TERM EXIT; node --watch-path=docs build.mjs & python3 -m http.server 8000 -d _site"
   },
   "engines": {
     "node": ">=18"
